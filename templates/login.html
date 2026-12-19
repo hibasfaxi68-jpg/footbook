@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}<section class="panel narrow"><h1>Connexion</h1>
+<form method="post" class="stack">{{ csrf_input() }}<label>E-mail<input type="email" name="email" required></label>
+<label>Mot de passe<input type="password" name="password" required></label><button>Se connecter</button></form>
+<p><a href="{{ url_for('forgot_password') }}">Mot de passe oublié ?</a></p>
+</section>{% endblock %}

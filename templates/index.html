@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% block title %}FootBook · Find your next pitch{% endblock %}{% block content %}
+<section class="goal-story" id="goal-story" aria-label="Night-match goal film">
+  <div class="goal-story-stage">
+    <div class="goal-story-scene" aria-label="Cinematic night-match goal film">
+      <video id="goal-film" class="goal-film" poster="{{ url_for('static', filename='video/goal-poster.jpg') }}" autoplay loop muted playsinline preload="auto" tabindex="-1" aria-hidden="true">
+        <source src="{{ url_for('static', filename='video/goal-film.mp4') }}" type="video/mp4">
+      </video>
+      <div class="goal-film-loading" id="goal-film-loading">LOADING THE NIGHT MATCH…</div>
+    </div>
+    <div class="goal-story-vignette"></div>
+    <div class="goal-grain" aria-hidden="true"></div>
+    <div class="goal-lensflare" aria-hidden="true"></div>
+    <div class="goal-cinema-bars" aria-hidden="true"><i></i><i></i></div>
+    <div class="goal-flash" aria-hidden="true"></div>
+    <div class="goal-broadcast" aria-hidden="true"><span class="goal-live"><i></i>LIVE</span><span>NIGHT MATCH · 90'</span></div>
+    <div class="goal-cam-tag" aria-hidden="true">FBTV · CAM 01</div>
+    <div class="goal-story-copy">
+      <p class="goal-film-tag"><span>FOOTBOOK AI</span> NIGHT MATCH FILM</p>
+      <p class="goal-kicker" data-i18n="goal_kicker">FOOTBALL IS BETTER TOGETHER</p>
+      <h1 id="goal-story-title" data-i18n="goal_story_title">Every great goal<br><em>starts with a pass.</em></h1>
+      <p id="goal-story-caption" data-i18n="goal_story_caption" aria-live="polite">One touch to open the space. One teammate ready to move.</p>
+      <div class="goal-story-progress" aria-hidden="true"><span id="goal-story-progress-fill"></span></div>
+      <div class="goal-beats" aria-hidden="true"><span data-beat="0" class="is-active">01</span><span data-beat="1">02</span><span data-beat="2">03</span><span data-beat="3">04</span></div>
+    </div>
+    <div class="goal-finish" id="goal-finish" aria-hidden="true"><span data-i18n="goal_moment">THE MOMENT</span><strong>GOAL<span>.</span></strong><small data-i18n="goal_finish_caption">Make your next one happen.</small></div>
+    <div class="goal-story-counter"><span id="goal-story-count">01</span><i></i> 04</div>
+  </div>
+</section>
+<section class="trust-strip"><div><strong>{{ fields|length }}</strong><span data-i18n="stat_pitches">listed pitches</span></div><div><strong>{{ city_count }}</strong><span data-i18n="stat_cities">cities covered</span></div><div><strong>{{ review_count }}</strong><span data-i18n="stat_reviews">player reviews</span></div><div><strong>20 DT</strong><span data-i18n="stat_advance">online advance from</span></div></section>
+<section class="fields-section" id="fields"><div class="section-heading"><div><p class="eyebrow">FIND YOUR NEXT PITCH</p><h2 data-i18n="fields_ready">Fields ready for your game.</h2><p class="section-subtitle" data-i18n="search_map">Search by city or explore the map to find a pitch.</p></div><span class="price-pill">PRICES SET BY EACH FIELD</span></div>
+  <div class="field-tools"><input id="field-search" placeholder="Search by field or city…" data-i18n-placeholder="search_placeholder" aria-label="Search fields"><select id="field-sort"><option value="new">Recently added</option><option value="price">Price: low to high</option><option value="rating">Top rated</option></select><button type="button" class="secondary-button" id="locate-me">◎ Use my location</button></div>
+  <div id="fields-map" class="fields-map" aria-label="Map of football fields"></div>
+  <div class="field-grid" id="field-grid">{% for f in fields %}<article class="field-card" data-name="{{ f.name|lower }}" data-city="{{ f.city|lower }}" data-price="{{ f.price_tnd or 70 }}" data-rating="{{ field_ratings.get(f.id, 0) }}" data-lat="{{ f.latitude }}" data-lng="{{ f.longitude }}">
+    {% if f.photo %}<img src="/uploads/fields/{{ f.photo }}" alt="{{ f.name }}">{% else %}<div class="field-placeholder">⚽</div>{% endif %}
+    <div class="field-card-body"><p class="field-location">{{ f.city }} · {{ f.field_type }}</p><h3>{{ f.name }}</h3>{% if field_ratings.get(f.id) %}<p class="card-rating">★ {{ field_ratings.get(f.id) }} / 5</p>{% else %}<p class="card-rating note">New listing</p>{% endif %}<p>{{ f.capacity }} players · {{ f.length_m }} × {{ f.width_m }} m</p><div class="field-card-bottom"><b>{{ f.price_tnd or 70 }} DT / h</b><a href="/field/{{ f.id }}">View field ↗</a></div>
+      {% if session.get('role') == 'client' %}<button class="favorite-button {% if f.id in favorite_ids %}is-saved{% endif %}" data-favorite="{{ f.id }}" type="button">{% if f.id in favorite_ids %}♥ Saved{% else %}♡ Save field{% endif %}</button>{% endif %}
+    </div></article>{% endfor %}
+    {% if not fields %}<div class="empty-fields">No fields published yet. Check back soon.</div>{% endif %}</div>
+</section>
+<section class="how-section"><p class="eyebrow">SIMPLE BY DESIGN</p><h2 data-i18n="how_title">Your next match, without the back-and-forth.</h2><div class="steps-grid"><div class="step active"><span>01</span><div><b>Discover</b><small>Find a pitch by location</small></div></div><div class="step"><span>02</span><div><b>Choose a slot</b><small>Check the live calendar</small></div></div><div class="step"><span>03</span><div><b>Book securely</b><small>Confirm your team and time</small></div></div><div class="step"><span>04</span><div><b>Play</b><small>Get reminders before kickoff</small></div></div></div></section>
+{% if cities %}<section class="city-strip" id="cities"><div class="section-heading"><div><p class="eyebrow" data-i18n="cities_eyebrow">TOP CITIES</p><h2 data-i18n="cities_title">Find a pitch near you.</h2><p class="section-subtitle" data-i18n="cities_sub">Pick a city to see its pitches, prices and live availability.</p></div></div>
+<div class="city-grid">{% for c in cities %}<button type="button" class="city-card{% if loop.first %} city-card-lead{% endif %}" data-city-filter="{{ c.name }}" aria-label="{{ c.name }}">{% if c.photo %}<img src="/uploads/fields/{{ c.photo }}" alt="{{ c.name }}" loading="lazy">{% endif %}<span class="city-card-shade"></span><span class="city-card-info"><b>{{ c.name }}</b><small>{{ c.count }} <span data-i18n="city_pitches">pitches</span></small><em><span data-i18n="city_from">from</span> {{ c.from }} DT / h</em></span></button>{% endfor %}</div></section>{% endif %}
+<section class="assistant-teaser" id="assistant"><div class="assistant-copy"><p class="eyebrow" data-i18n="assistant_eyebrow">FOOTBOOK AI</p><h2 data-i18n="assistant_title">Not sure where to play? Just ask.</h2><p class="assistant-sub" data-i18n="assistant_sub">The FootBook assistant knows every listed pitch. Tell it a city, a budget or a format, and it points you to real fields.</p><p class="assistant-note" data-i18n="assistant_note">It never invents availability and never confirms a booking. The booking engine checks every slot.</p><button type="button" class="assistant-cta" data-open-chat><span data-i18n="assistant_cta">Ask the assistant</span> ↗</button></div>
+<div class="assistant-demo"><div class="assistant-demo-head"><span class="assistant-avatar">✦</span><b>FootBook</b><i></i></div><p class="demo-q" data-i18n="assistant_q1">Any 5v5 in Tunis under 60 DT?</p><p class="demo-a" data-i18n="assistant_a1">Stade du Lac 5v5 — Tunis · 55 DT / hour · rated 4.0. Open 09:00–22:30.</p><p class="demo-q" data-i18n="assistant_q2">Indoor futsal in Monastir?</p><p class="demo-a" data-i18n="assistant_a2">Monastir Futsal Hall — Monastir · 40 DT / hour · rated 5.0. Sprung indoor floor.</p></div></section>
+<section class="owner-cta" id="owners"><div class="owner-cta-copy"><p class="eyebrow" data-i18n="owners_eyebrow">FOR FIELD OWNERS</p><h2 data-i18n="owners_title">Turn your pitch into a full calendar.</h2><p data-i18n="owners_sub">List your field, set your hours and prices, and receive a secure online advance with every confirmed booking.</p></div><div class="owner-cta-side"><span class="owner-benefit"><i>✓</i><span data-i18n="owners_p1">Identity verification</span></span><span class="owner-benefit"><i>✓</i><span data-i18n="owners_p2">Contract check</span></span><span class="owner-benefit"><i>✓</i><span data-i18n="owners_p3">Owner dashboard</span></span><a class="owner-cta-button" href="{{ '/owner' if session.get('role') == 'owner' else '/register' }}"><span data-i18n="{{ 'owner_space' if session.get('role') == 'owner' else 'owners_cta' }}">{{ 'Owner space' if session.get('role') == 'owner' else 'List your field' }}</span> →</a></div></section>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='goal-story.js') }}"></script><script>
+const pitchPoints = [{% for f in fields if f.latitude and f.longitude and (f.latitude != 0 or f.longitude != 0) %}{id:{{ f.id }},name:{{ f.name|tojson }},city:{{ f.city|tojson }},lat:{{ f.latitude }},lng:{{ f.longitude }},url:"/field/{{ f.id }}"},{% endfor %}];
+if (window.L && document.getElementById('fields-map')) { const map=L.map('fields-map').setView([34.0,9.0],6); window.footbookMap=map; L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map); const lang=document.documentElement.dataset.language||'en';const viewLabel=({en:'View field',fr:'Voir le terrain',ar:'عرض الملعب'})[lang];pitchPoints.forEach(p=>{const popup=document.createElement('div');const title=document.createElement('strong');title.textContent=p.name;const city=document.createElement('div');city.textContent=p.city;const link=document.createElement('a');link.href=p.url;link.textContent=viewLabel;popup.append(title,city,link);L.marker([p.lat,p.lng]).addTo(map).bindPopup(popup);}); if(pitchPoints.length){map.fitBounds(pitchPoints.map(p=>[p.lat,p.lng]),{padding:[30,30]});} }
+</script>{% endblock %}

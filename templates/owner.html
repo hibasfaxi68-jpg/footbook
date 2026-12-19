@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Owner dashboard · FootBook{% endblock %}
+{% block content %}
+<p class="eyebrow">OWNER WORKSPACE</p>
+<h1><span data-i18n="greeting">Good to see you,</span> {{ session.get('name') }}.</h1>
+<p class="section-subtitle">Your venue performance and operations at a glance.</p>
+<section class="analytics-grid">
+  <article class="metric-card"><span>Total bookings</span><strong>{{ analytics.bookings }}</strong><small>Across your fields</small></article>
+  <article class="metric-card"><span>Confirmed</span><strong>{{ analytics.confirmed }}</strong><small>Ready to play</small></article>
+  <article class="metric-card"><span>Pending</span><strong>{{ analytics.pending }}</strong><small>Awaiting advance</small></article>
+  <article class="metric-card"><span>Verified payments</span><strong>{{ '%.2f'|format(analytics.paid_tnd) }} DT</strong><small>Confirmed Flouci payments</small></article>
+  <article class="metric-card"><span>Average rating</span><strong>{% if analytics.rating %}★ {{ analytics.rating }}{% else %}—{% endif %}</strong><small>{{ analytics.review_count }} player reviews</small></article>
+</section>
+<section class="panel">
+  <div class="section-heading"><div><p class="eyebrow">OPERATIONS</p><h2>Upcoming bookings</h2></div></div>
+  {% for b in upcoming %}<div class="owner-booking-row"><div><strong>{{ b.field.name }}</strong><small>{{ b.start_at.strftime('%d/%m/%Y · %H:%M') }} · {{ b.players }} players · {{ b.duration_hours }} h</small></div><span class="status-pill {{ b.status }}">{{ b.status|replace('_',' ') }}</span>{% if b.status == 'confirmed' and not b.onsite_paid %}<form method="post" action="/owner/booking/{{ b.id }}/onsite-paid">{{ csrf_input() }}<button class="small-button">Balance received</button></form>{% endif %}</div>
+  {% else %}<p class="note">No upcoming bookings at the moment.</p>{% endfor %}
+</section>
+<section class="panel">
+  <h2>1. Owner identity verification</h2>
+  <p>Upload both sides of your identity card and a recent selfie. A trusted reviewer must verify the documents manually.</p>
+  <form method="post" action="/owner/verify-identity" enctype="multipart/form-data" class="stack">{{ csrf_input() }}
+    <label>ID card · front<input type="file" name="id_front" accept="image/png,image/jpeg,image/webp" required></label>
+    <label>ID card · back<input type="file" name="id_back" accept="image/png,image/jpeg,image/webp" required></label>
+    <label>Recent selfie<input type="file" name="selfie" accept="image/png,image/jpeg,image/webp" capture="user" required></label>
+    <button>Submit identity documents</button>
+  </form>
+  {% if identity %}<p><strong>Identity status:</strong> {{ identity.status }}{% if identity.notes %} · {{ identity.notes }}{% endif %}</p>{% else %}<p class="note">No identity documents submitted.</p>{% endif %}
+  <p class="note">The system does not perform automated facial recognition. An authorized reviewer must compare the selfie and ID portrait.</p>
+</section>
+<section class="panel">
+  <h2>2. Contract review</h2><p>Upload your contract so the system can extract text and compare the name and ID number with your account.</p>
+  <form method="post" action="/owner/verify-contract" enctype="multipart/form-data" class="stack">{{ csrf_input() }}<input type="file" name="contract" accept=".pdf,.png,.jpg,.jpeg" required><button>Analyze contract</button></form>
+  <p class="note">An OCR text match is not official legal proof of ownership.</p>
+  {% for r in reviews %}<p><strong>{{ r.filename }}</strong> · {{ r.status }} · {{ r.details }}</p>{% endfor %}
+</section>
+<section class="panel">
+  <h2>3. Add a field</h2>
+  <form method="post" action="/owner/fields" enctype="multipart/form-data" class="grid-form">{{ csrf_input() }}
+    <label>Field name<input name="name" required></label><label>Sport<select name="field_type"><option>Football</option><option>Mini-foot</option><option>Basketball</option><option>Tennis</option></select></label>
+    <label>City<input name="city" required></label><label>Address<input name="address"></label>
+    <label>Latitude<input type="number" step="any" name="latitude" id="field-lat" placeholder="e.g. 36.8065"></label><label>Longitude<input type="number" step="any" name="longitude" id="field-lng" placeholder="e.g. 10.1815"></label>
+    <div class="wide"><button type="button" class="secondary-button" id="owner-geolocate">◎ Use my current GPS location</button><p class="note">GPS permission is requested by your browser. You can also enter coordinates manually.</p></div>
+    <label>Length (m)<input type="number" step=".1" name="length" required></label><label>Width (m)<input type="number" step=".1" name="width" required></label>
+    <label>Player capacity<input type="number" name="capacity" min="1" required></label><label>Price per hour (DT)<input type="number" name="price_tnd" min="1" max="10000" value="70" required></label>
+    <fieldset class="wide"><legend><strong>Weekly opening hours</strong></legend><p class="note">Select each open day and set its opening and closing time.</p><div class="stack">
+      {% set days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'] %}
+      {% for day in days %}<div class="grid-form"><label><input type="checkbox" name="day_{{ loop.index0 }}"> {{ day }}</label><label>Opens<input type="time" name="open_{{ loop.index0 }}" value="08:00"></label><label>Closes<input type="time" name="close_{{ loop.index0 }}" value="23:00"></label></div>{% endfor %}
+    </div></fieldset>
+    <label>Field photo<input type="file" name="photo" accept="image/*"></label><label class="wide">Description<textarea name="description"></textarea></label>
+    <button class="wide">Publish field</button>
+  </form>
+</section>
+<section class="panel"><h2>My fields</h2><div class="cards">
+  {% for f in fields %}<article class="card pad"><h3>{{ f.name }}</h3><p>{{ f.city }} · {{ f.capacity }} players</p><strong>{{ f.price_tnd }} DT / hour</strong>{% if f.latitude and f.longitude and (f.latitude != 0 or f.longitude != 0) %}<p><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat={{ f.latitude }}&mlon={{ f.longitude }}">View map ↗</a></p>{% else %}<p class="note">Location not set</p>{% endif %}</article>
+  {% else %}<p>No fields added yet.</p>{% endfor %}
+</div></section>
+<section class="panel"><p class="eyebrow">RECENT ACTIVITY</p><h2>Latest bookings</h2>
+  {% for b in owner_bookings %}<div class="owner-booking-row"><div><strong>{{ b.field.name }}</strong><small>{{ b.start_at.strftime('%d/%m/%Y · %H:%M') }} · {{ b.client.name }} · {{ b.players }} players</small></div><span class="status-pill {{ b.status }}">{{ b.status|replace('_',' ') }}</span>{% if b.status == 'confirmed' and not b.onsite_paid %}<form method="post" action="/owner/booking/{{ b.id }}/onsite-paid">{{ csrf_input() }}<button class="small-button">Balance received</button></form>{% endif %}</div>
+  {% else %}<p class="note">No bookings yet.</p>{% endfor %}
+</section>
+{% endblock %}
+{% block scripts %}<script>
+const geoBtn=document.getElementById('owner-geolocate');
+if(geoBtn)geoBtn.addEventListener('click',()=>{if(!navigator.geolocation){alert(window.fbT('geoUnsupported'));return;}geoBtn.disabled=true;geoBtn.textContent=window.fbT('gettingLocation');navigator.geolocation.getCurrentPosition(p=>{document.getElementById('field-lat').value=p.coords.latitude.toFixed(6);document.getElementById('field-lng').value=p.coords.longitude.toFixed(6);geoBtn.disabled=false;geoBtn.textContent=window.fbT('locationAdded');},()=>{geoBtn.disabled=false;geoBtn.textContent=window.fbT('useGps');alert(window.fbT('locationDenied'));},{enableHighAccuracy:true,timeout:10000});});
+</script>{% endblock %}

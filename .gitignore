@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+instance/
+uploads/
+.venv/
+.env
+.cloud-attachments/
+.freebuff/

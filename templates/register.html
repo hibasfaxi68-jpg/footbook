@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}<section class="panel narrow"><h1>Créer un compte</h1>
+<form method="post" class="stack">{{ csrf_input() }}<label>Nom complet<input name="name" required></label>
+<label>E-mail<input type="email" name="email" required></label><label>Numéro d'identité (propriétaire)<input name="national_id"></label>
+<label>Mot de passe<input type="password" name="password" minlength="8" required></label>
+<label>Type de compte<select name="role"><option value="client">Client</option><option value="owner">Propriétaire</option></select></label>
+<button>Créer mon compte</button></form></section>{% endblock %}

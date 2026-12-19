@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Paiement sécurisé · FootBook{% endblock %}
+{% block content %}
+<section class="panel payment-panel">
+  <p class="eyebrow">ÉTAPE 4 · PAIEMENT SÉCURISÉ</p>
+  <h1>Finaliser votre réservation</h1>
+  <p><strong>{{ booking.field.name }}</strong> · {{ booking.start_at.strftime('%d/%m/%Y à %H:%M') }}</p>
+
+  <div class="payment-progress" aria-label="Progression du paiement">
+    <div class="payment-progress-head"><strong>Progression du paiement</strong><span>{% if booking.onsite_paid %}100%{% elif booking.advance_paid %}100% de l'avance{% elif payment and payment.status == 'pending' %}En attente du paiement{% else %}Avance requise{% endif %}</span></div>
+    <div class="payment-progress-track"><span style="width:{% if booking.onsite_paid %}100{% elif booking.advance_paid %}100{% elif payment and payment.status == 'pending' %}50{% else %}20{% endif %}%"></span></div>
+    <div class="payment-progress-steps">
+      <div class="payment-step done"><i>✓</i><span>Créneau sélectionné</span></div>
+      <div class="payment-step {% if booking.advance_paid %}done{% else %}current{% endif %}"><i>{% if booking.advance_paid %}✓{% else %}2{% endif %}</i><span>Avance en ligne</span></div>
+      <div class="payment-step {% if booking.advance_paid %}done{% else %}waiting{% endif %}"><i>{% if booking.advance_paid %}✓{% else %}3{% endif %}</i><span>Réservation confirmée</span></div>
+      <div class="payment-step {% if booking.onsite_paid %}done{% else %}waiting{% endif %}"><i>{% if booking.onsite_paid %}✓{% else %}4{% endif %}</i><span>Solde sur place</span></div>
+    </div>
+  </div>
+
+  <div class="payment-summary-grid">
+    <div class="payment-summary-card"><small>Total · {{ booking.duration_hours }} h</small><h2>{{ booking.total_tnd }} DT</h2><p>Total réservation</p></div>
+    <div class="payment-summary-card"><small>Avance obligatoire</small><h2>{{ [20, booking.total_tnd]|min }} DT</h2><p>À payer en ligne</p></div>
+    <div class="payment-summary-card"><small>Reste à payer</small><h2>{{ booking.remaining_tnd }} DT</h2><p>Au terrain</p></div>
+  </div>
+
+  <p class="note">Le paiement est encaissé sur le compte marchand configuré auprès de Flouci. Les reversements aux propriétaires ne sont pas automatisés.</p>
+
+  {% if booking.advance_paid %}
+    <p class="payment-status paid" role="status">Paiement en ligne vérifié par Flouci. Votre réservation est confirmée. Solde restant : {{ booking.remaining_tnd }} DT.</p>
+  {% elif payment and payment.status == 'pending' %}
+    <p class="payment-status pending" role="status">Session Flouci créée. Si vous avez terminé le paiement, attendez quelques instants puis actualisez cette page. La réservation n'est confirmée qu'après vérification serveur auprès de Flouci.</p>
+  {% elif payment and payment.status in ['gateway_error', 'failed', 'amount_mismatch', 'tracking_mismatch'] %}
+    <p class="payment-status pending" role="alert">Le paiement n'a pas été confirmé. Vous pouvez réessayer. Aucun paiement n'est considéré comme validé.</p>
+  {% endif %}
+
+  {% if booking.status in ['cancelled', 'expired', 'completed'] %}
+    <p class="payment-status pending">This booking is no longer active. Start a new reservation to choose another slot.</p>
+  {% elif not booking.advance_paid %}
+    {% if flouci_ready %}
+      <p>Choisissez le montant que vous souhaitez payer maintenant. Le minimum est de {{ [20, booking.total_tnd]|min }} DT. Le paiement sera effectué sur la page sécurisée de Flouci.</p>
+      <form method="post" class="stack">{{ csrf_input() }}
+        <label>Avance à payer en ligne (DT)
+          <input type="number" name="advance_amount" min="{{ [20, booking.total_tnd]|min }}" max="{{ booking.total_tnd }}" step="1" value="{{ [20, booking.total_tnd]|min }}" required>
+        </label>
+        <button type="submit">Payer avec Flouci</button>
+      </form>
+    {% else %}
+      <p class="payment-status pending">Flouci n'est pas encore configuré. Le propriétaire du site doit ajouter les clés API et l'URL HTTPS publique avant d'activer les paiements.</p>
+    {% endif %}
+  {% else %}
+    <p><strong>Merci !</strong> Votre créneau est confirmé. Payez le solde restant directement au terrain.</p>
+  {% endif %}
+  <p><small>Ne communiquez jamais votre code PIN ou mot de passe à FootBook. Le site ne marque jamais un paiement comme réussi sur la seule base de l'URL de retour : le serveur vérifie la transaction auprès de Flouci.</small></p>
+</section>
+{% endblock %}

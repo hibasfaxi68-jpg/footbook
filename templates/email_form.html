@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block content %}<section class="panel narrow"><h1>{{ title }}</h1>
+<form method="post" class="stack">{{ csrf_input() }}<label>Adresse e-mail<input type="email" name="email" required></label><button>{{ button }}</button></form></section>{% endblock %}

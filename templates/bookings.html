@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}<h1>Mes réservations</h1>
+{% for b in bookings %}<section class="panel"><h3>{{ b.field.name }}</h3><p>{{ b.start_at.strftime('%d/%m/%Y à %H:%M') }} · {{ b.duration_hours }} h · {{ b.players }} joueurs</p>
+<p>Statut : <strong>{{ b.status }}</strong></p><p>Total : {{ b.total_tnd }} DT · avance : {{ b.advance_tnd }} DT · solde : {{ b.remaining_tnd }} DT</p><p>Avance : {{ 'Payée et validée' if b.advance_paid else 'En attente de paiement / vérification' }}</p>
+{% if not b.advance_paid and b.status not in ['cancelled','completed','expired'] %}<a class="nav-cta" href="/booking/{{ b.id }}/payment">Payer l'avance (min. 20 DT)</a>{% endif %}
+{% if b.status not in ['cancelled','completed'] and b.start_at.strftime('%Y%m%d%H%M') > now_local_key %}<form method="post" action="/booking/{{ b.id }}/cancel">{{ csrf_input() }}<button class="danger">Annuler</button></form>
+<form method="post" action="/booking/{{ b.id }}/change" class="inline-form">{{ csrf_input() }}<input type="datetime-local" name="start" required><input type="number" name="duration" min="1" value="{{ b.duration_hours }}"><button>Modifier la date</button></form>{% endif %}</section>
+{% else %}<p>Vous n'avez aucune réservation.</p>{% endfor %}{% endblock %}

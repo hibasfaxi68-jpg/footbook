@@ -1,0 +1,25 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Push this project to a GitHub repository, then create a Blueprint on Render
+# from that repository. Set PUBLIC_BASE_URL to the public https URL that
+# Render shows after the first deploy.
+services:
+  - type: web
+    name: footbook
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python seed_demo.py && gunicorn --workers 1 --threads 4 --timeout 60 --bind 0.0.0.0:$PORT app:app
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.6
+      - key: SECRET_KEY
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: FLOUCI_PUBLIC_KEY
+        sync: false
+      - key: FLOUCI_PRIVATE_KEY
+        sync: false
