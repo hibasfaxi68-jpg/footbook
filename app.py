@@ -339,6 +339,10 @@ def _email_token(email, purpose):
     return serializer.dumps(email, salt=f"footbook-{purpose}")
 
 
+def mail_configured():
+    return all(os.environ.get(k) for k in ("MAIL_SERVER", "MAIL_USERNAME", "MAIL_PASSWORD", "MAIL_DEFAULT_SENDER"))
+
+
 def _send_email(recipient, subject, body):
     host = os.environ.get("MAIL_SERVER")
     username = os.environ.get("MAIL_USERNAME")
@@ -394,6 +398,9 @@ def register():
 @app.route("/forgot-password", methods=["GET", "POST"])
 def forgot_password():
     if request.method == "POST":
+        if not mail_configured():
+            flash("L'envoi d'e-mails n'est pas encore configuré. Contactez l'administrateur du site pour réinitialiser votre mot de passe.", "danger")
+            return redirect(url_for("login"))
         if rate_limited("password_reset", 3, 3600):
             flash("Si cette adresse correspond à un compte, un lien de réinitialisation sera envoyé.", "info")
             return redirect(url_for("login"))

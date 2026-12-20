@@ -75,6 +75,8 @@ Object.assign(phrasePairs,{
 });
 translations.fr.phrases={}; translations.ar.phrases={};
 for(const [source,values] of Object.entries(phrasePairs)){translations.fr.phrases[source]=Array.isArray(values)?values[0]:values;if(Array.isArray(values)&&values[1])translations.ar.phrases[source]=values[1];}
+Object.assign(translations.en.phrases,{"L'envoi d'e-mails n'est pas encore configuré. Contactez l'administrateur du site pour réinitialiser votre mot de passe.":"Email sending is not set up yet. Ask the site owner to reset your password."});
+Object.assign(translations.ar.phrases,{"L'envoi d'e-mails n'est pas encore configuré. Contactez l'administrateur du site pour réinitialiser votre mot de passe.":"إرسال البريد الإلكتروني غير مفعّل بعد. اطلب من مسؤول الموقع إعادة تعيين كلمة المرور."});
 // Some older templates were originally written in French. Keep those phrases in French
 // for the French locale, and translate them properly when English or Arabic is selected.
 translations.en.phrases={
